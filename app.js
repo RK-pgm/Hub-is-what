@@ -276,7 +276,7 @@ function frame(now){
   const el=calloutElements.get('thought'),anchor=calloutPoints.rightEar||calloutPoints.ears;
   if(el&&anchor){const world=rig.localToWorld(anchor.clone()),projected=world.clone().project(camera),view=viewport.getBoundingClientRect(),frameRect=stage.getBoundingClientRect(),earX=view.left+(projected.x*.5+.5)*view.width,earY=view.top+(-projected.y*.5+.5)*view.height,width=el.offsetWidth||166,height=el.offsetHeight||94,explore=document.querySelector('.stage-explore'),exploreVisible=explore&&getComputedStyle(explore).display!=='none',rightEdge=exploreVisible?explore.getBoundingClientRect().left-14:view.right-14,x=Math.min(rightEdge-width,Math.max(view.left+view.width*.61,earX+34)),y=Math.max(view.top+12,Math.min(view.bottom-height-12,earY-height*.48));const inside=projected.z<1&&earY>view.top-24&&earY<view.bottom+24;el.classList.toggle('visible',inside);el.style.left=(x-frameRect.left)+'px';el.style.top=(y-frameRect.top)+'px'}
  }
- const discoveryTarget=navigatingTo>=0?(guidedYaw===null?navigatingTo:-1):best;showDiscovery(discoveryTarget);if(navigatingTo>=0&&guidedYaw===null)navigatingTo=-1;
+ const discoveryTarget=navigatingTo>=0?(guidedYaw===null?navigatingTo:-1):best;showDiscovery(discoveryTarget);if(navigatingTo>=0&&guidedYaw===null){const arrivedAt=navigatingTo;navigatingTo=-1;openPanel(arrivedAt)}
  const connection=$('connection'),path=$('connectionPath');
  if(bestPoint&&active<0&&!$('discoveryCard').hidden){
   const sr=stage.getBoundingClientRect(),cr=$('discoveryCard').getBoundingClientRect();
