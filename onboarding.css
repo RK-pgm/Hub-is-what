@@ -1,0 +1,43 @@
+.top-actions{display:flex;align-items:center;gap:10px}
+.tutorial-help{display:inline-flex;align-items:center;gap:8px;min-height:41px;padding:0 14px;border:1px solid #d9c7b3;border-radius:999px;background:#fffaf3;color:#69462e;font-weight:750;letter-spacing:.01em;transition:background .2s,border-color .2s,transform .2s}
+.tutorial-help:hover{background:#f4e8da;border-color:#d9a16c;transform:translateY(-1px)}
+.tutorial-help span{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#e68a42;color:#fffaf3;font:800 13px/1 Arial,sans-serif}
+.tutorial-help:focus-visible{outline:3px solid #e68a42;outline-offset:3px}
+.tutorial-dialog{max-height:calc(100dvh - 32px);overflow-y:auto;scrollbar-color:#9a6a48 #251c16;scrollbar-width:thin}
+.tutorial-artwork{height:112px;margin:15px 0 2px;overflow:hidden;border-radius:16px;background:#f5e8d9}
+.tutorial-artwork svg{display:block;width:100%;height:100%;object-fit:contain}
+.tutorial-dialog .tutorial-prompt h2{margin-top:13px}
+.tutorial-dialog .tutorial-prompt p{max-width:46ch}
+.tutorial-steps .tutorial-artwork{height:104px;margin:11px 0 1px}
+.tutorial-steps .tutorial-progress{margin-top:12px}
+.tutorial-steps .tutorial-kicker{margin-top:11px}
+.tutorial-ui-target{outline:2px solid #f0a25f!important;outline-offset:4px!important;border-radius:999px!important}
+#showroom:before{background-image:radial-gradient(ellipse at 14% 88%,#f0b97917 0%,transparent 26%),radial-gradient(ellipse at 85% 16%,#e7a15c14 0%,transparent 23%),linear-gradient(90deg,#faf5efe0 0%,#faf5ef9c 34%,#faf5ef82 69%,#faf5efdf 100%),url("assets/brand-backdrop.png");background-size:auto,auto,cover,min(78vw,980px) auto}
+@media(max-width:850px){.top-actions{gap:7px}.tutorial-help{min-height:37px;padding:0 11px;font-size:12px}.tutorial-help span{width:19px;height:19px}#showroom:before{background-size:auto,auto,cover,min(112vw,700px) auto;background-position:center,center,center,58% 48%}}
+@media(max-width:480px){.top{padding:0 12px}.brand{font-size:19px;letter-spacing:-1.1px}.brand-logo{width:28px;height:28px}.top-actions{gap:6px}.tutorial-help{gap:5px;min-height:34px;padding:0 9px;font-size:11px}.top .wardrobe-nav{min-height:34px;padding:0 9px;font-size:11px}.top .wardrobe-nav svg{width:17px;height:17px}.tutorial-dialog{left:10px;right:10px;bottom:10px;max-height:calc(100dvh - 20px)}.tutorial-dialog-top{left:10px;right:10px;top:64px;width:auto}.tutorial-artwork{height:94px;margin-top:11px}.tutorial-steps .tutorial-artwork{height:84px}.tutorial-dialog h2{font-size:23px}.tutorial-dialog p{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.tutorial-help{transition:none}}
+.stage-explore{position:absolute;z-index:2;top:51%;right:clamp(34px,6.4vw,124px);width:clamp(250px,19vw,326px);padding:23px 23px 18px;border:1px solid #d9c4ad9c;border-radius:23px;background:linear-gradient(145deg,#fffaf1d9,#f7efe4b5);box-shadow:0 18px 48px #62472b0c;backdrop-filter:blur(12px);pointer-events:none;transform:translateY(-50%)}
+.stage-explore:before{content:"";position:absolute;right:-17px;top:-19px;width:76px;height:76px;border:1px solid #c9793b20;border-radius:50%;box-shadow:0 0 0 12px #c9793b08,0 0 0 27px #c9793b05;pointer-events:none}
+.stage-explore-head>span,.stage-explore-foot{font:700 9px/1.4 Consolas,"Courier New",monospace;letter-spacing:1.45px;color:#926644}
+.stage-explore-head h2{margin:15px 0 6px;color:#261c15;font-size:clamp(25px,2vw,32px);line-height:1.13;letter-spacing:-.055em}
+.stage-explore-head p{margin:0;color:#77685b;font-size:13px;line-height:1.55}
+.stage-explore-list{margin-top:18px;border-top:1px solid #d8c9b8}
+.stage-explore-list>div{display:grid;grid-template-columns:27px 1fr 15px;align-items:center;gap:9px;min-height:52px;border-bottom:1px solid #e3d7c9;color:#382719;font-size:14px;font-weight:750}
+.stage-explore-list small{display:block;margin-top:2px;color:#a17b5d;font:700 8px/1.3 Consolas,"Courier New",monospace;letter-spacing:1px}
+.stage-explore-list i{color:#c66b31;font-style:normal;font-size:15px}
+.explore-glyph{display:grid;place-items:center;width:25px;height:25px;border:1px solid #d8b590;border-radius:50%;color:#bb612c;font-size:14px}
+.stage-explore-foot{display:flex;align-items:center;gap:9px;margin-top:15px;color:#9a8068;font-size:8px}
+.explore-orbit{position:relative;display:inline-block;width:17px;height:17px;border:1px solid #d69a64;border-radius:50%}
+.explore-orbit:after{content:"";position:absolute;left:6px;top:6px;width:5px;height:5px;border-radius:50%;background:#d77a39}
+.panel-open .stage-explore{opacity:0;visibility:hidden}
+.tutorial-overlay.tour-running .tutorial-spotlight,.tutorial-overlay.tour-running .guide-rocket{transition:left .08s linear,top .08s linear,width .08s linear,height .08s linear,transform .08s linear}
+@media(max-width:1200px){.stage-explore{right:28px;width:248px;padding:18px}.stage-explore-list>div{min-height:48px}}
+@media(max-width:1000px){.stage-explore{display:none}}
+.stage-explore-list>div{grid-template-columns:27px 1fr 34px}
+.explore-arrow{display:grid;place-items:center;width:31px;height:31px;padding:0;border:1px solid #d9c9b8;border-radius:50%;background:#fffaf1;color:#c07848;font-size:17px;line-height:1;transition:background .2s,color .2s,border-color .2s,transform .2s,box-shadow .2s}
+.explore-arrow:disabled{background:#f5eee6;color:#c5b5a5;border-color:#e7dbcf;cursor:not-allowed;opacity:.76}
+.explore-arrow:not(:disabled){background:#f5e3d0;border-color:#d89056;color:#9a481e;cursor:pointer;box-shadow:0 0 0 3px #df8d4d13}
+.explore-arrow:not(:disabled):hover{background:#d66b2e;border-color:#d66b2e;color:#fff;transform:translateX(2px)}
+.explore-arrow:focus-visible{outline:3px solid #e68a42;outline-offset:3px}
+.stage-explore.all-found{border-color:#d69968}
+@media(max-width:1000px){.stage-explore{display:block;top:auto;right:12px;bottom:64px;transform:none;width:min(318px,calc(100vw - 24px));padding:10px 12px;border-radius:15px}.stage-explore:before{display:none}.stage-explore-head>span{font-size:8px}.stage-explore-head h2,.stage-explore-head p{display:none}.stage-explore-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:4px;border-top:0}.stage-explore-list>div{display:flex;justify-content:space-between;gap:3px;min-height:35px;padding:0 4px;border:0;border-right:1px solid #e3d7c9;font-size:10px;white-space:nowrap}.stage-explore-list>div:last-child{border-right:0}.explore-glyph,.stage-explore-list small{display:none}.explore-arrow{width:25px;height:25px;font-size:14px}.stage-explore-foot{margin-top:3px;font-size:7px}}

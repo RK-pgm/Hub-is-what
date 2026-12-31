@@ -1,0 +1,14 @@
+.hub-activity-wall{position:absolute;z-index:0;inset:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,1.6vw,19px);overflow:hidden;opacity:.23;filter:saturate(.76);pointer-events:none}
+.hub-activity-wall:after{content:"";position:absolute;z-index:2;inset:0;background:linear-gradient(90deg,#121211dd 0%,#12121180 27%,#12121174 72%,#121211df 100%),linear-gradient(0deg,#121211b8 0%,transparent 34%,#121211a6 100%)}
+.hub-activity-row{height:clamp(62px,12.5vh,126px);flex:none;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.hub-activity-track,.hub-activity-set{display:flex;align-items:stretch;width:max-content;height:100%}
+.hub-activity-track{animation:hub-activity-left 74s linear infinite;will-change:transform}
+.hub-activity-set{gap:clamp(9px,1.35vw,17px);padding-right:clamp(9px,1.35vw,17px)}
+.hub-activity-shot{flex:0 0 clamp(158px,18vw,285px);height:100%;margin:0;overflow:hidden;border:1px solid #ffe0c048;border-radius:10px;background:#35251f;box-shadow:0 8px 28px #0004}
+.hub-activity-shot img{display:block;width:100%;height:100%;object-fit:cover}
+.hub-activity-row-b .hub-activity-track{animation-name:hub-activity-right;animation-duration:88s}
+.hub-activity-row-c .hub-activity-track{animation-duration:102s}
+@keyframes hub-activity-left{to{transform:translateX(-50%)}}
+@keyframes hub-activity-right{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@media(max-width:750px){.hub-activity-wall{gap:9px;opacity:.20}.hub-activity-row{height:clamp(48px,8vh,72px)}.hub-activity-shot{flex-basis:clamp(128px,39vw,185px);border-radius:7px}}
+@media(prefers-reduced-motion:reduce){.hub-activity-track{animation:none;transform:none;will-change:auto}}

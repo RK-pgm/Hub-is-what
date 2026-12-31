@@ -1,0 +1,13 @@
+.discovery-art:has(.pride-marquee){display:block;position:relative;padding:0;background:linear-gradient(120deg,#f5e7d7,#fff5e7);border:1px solid #fff8ef;box-shadow:inset 0 0 0 1px #ffffff70}
+.pride-marquee{position:absolute;inset:0;overflow:hidden;border-radius:inherit;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.pride-track{display:flex;align-items:stretch;width:max-content;height:100%;animation:pride-loop 34s linear infinite;will-change:transform}
+.pride-set{display:flex;align-items:stretch;gap:10px;width:max-content;height:100%;padding-right:10px}
+.pride-slide{position:relative;flex:0 0 clamp(158px,17vw,228px);height:100%;margin:0;overflow:hidden;border-radius:10px;background:#251c29}
+.pride-slide:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#100d15c9);pointer-events:none}
+.pride-slide img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.92);transition:transform .45s ease}
+.pride-slide figcaption{position:absolute;z-index:1;left:11px;right:9px;bottom:9px;overflow:hidden;color:#fff8f1;font:700 10px/1.25 Consolas,'Courier New',monospace;letter-spacing:.25px;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 8px #000}
+.pride-marquee:hover .pride-track,.pride-marquee:focus-visible .pride-track{animation-play-state:paused}
+.pride-marquee:hover .pride-slide img{transform:scale(1.045)}
+@keyframes pride-loop{to{transform:translateX(-50%)}}
+@media(max-width:800px){.discovery-card .discovery-art:has(.pride-marquee){display:block;height:64px;margin:7px 0 5px}.pride-slide{flex-basis:clamp(132px,42vw,190px)}.pride-set{gap:7px;padding-right:7px}.pride-slide figcaption{font-size:9px;left:8px;bottom:6px}}
+@media(prefers-reduced-motion:reduce){.pride-track{animation:none;transform:none;will-change:auto}.pride-slide img{transition:none}}
