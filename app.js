@@ -85,7 +85,7 @@ const nodes=sections.map((s,i)=>{
 });
 const calloutElements=new Map([...document.querySelectorAll('[data-callout]')].map(el=>[el.dataset.callout,el]));
 let calloutPoints=null;
-let yaw=.10,pitch=.0,targetPitch=0,vel=0,drag=null,auto=false,rotationProgress=0,dancing=false,zoom=1,zoomTarget=1,resetting=false,guidedYaw=null,navigatingTo=-1,last=performance.now(),time=0,active=-1,seen=new Set(),dims={w:0,h:0},lastNode=null;
+let yaw=.10,pitch=.0,targetPitch=0,vel=0,drag=null,auto=false,rotationProgress=0,dancing=false,zoom=1,zoomTarget=1,resetting=false,guidedYaw=null,last=performance.now(),time=0,active=-1,seen=new Set(),dims={w:0,h:0},lastNode=null;
 const touches=new Map();let pinchDistance=0;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function resize(){
@@ -181,17 +181,17 @@ let tutorialAlreadySeen=false;try{tutorialAlreadySeen=localStorage.getItem('hams
 if(!tutorialAlreadySeen)setTimeout(showTutorial,900);
 $('scrim').onclick=closePanel;
 function updateFound(){const found=$('found');if(found)found.textContent=String(seen.size);const unlocked=seen.size>=sections.length;document.querySelectorAll('[data-jump]').forEach(button=>{const i=Number(button.dataset.jump);button.disabled=!unlocked;button.title=unlocked?'ไปที่'+sections[i].title:'ค้นพบครบ 3 เรื่องเพื่อปลดล็อก';button.setAttribute('aria-label',unlocked?'ไปที่'+sections[i].title:'ค้นพบทั้งสามเรื่องเพื่อไปที่'+sections[i].title)});const progress=$('exploreProgress');if(progress)progress.textContent=unlocked?'ปลดล็อกแล้ว · กดลูกศรไปดูรายละเอียดแต่ละจุด':`ค้นพบแล้ว ${seen.size} / ${sections.length} · ครบแล้วปลดล็อกลูกศรลัดไปดูรายละเอียด`;const panel=$('stageExplore');if(panel)panel.classList.toggle('all-found',unlocked)}
-function jumpToSection(index){if(seen.size<sections.length||!sections[index])return;const section=sections[index];setDance(false);auto=false;vel=0;resetting=false;guidedYaw=Math.atan2(-section.normal[0],section.normal[2]);navigatingTo=index;targetPitch=0;zoomTarget=1;syncSpin();if(active>=0)closePanel()}
+function jumpToSection(index){if(seen.size<sections.length||!sections[index])return;const section=sections[index];setDance(false);auto=false;vel=0;resetting=false;guidedYaw=Math.atan2(-section.normal[0],section.normal[2]);targetPitch=0;zoomTarget=1;syncSpin();openPanel(index)}
 document.querySelectorAll('[data-jump]').forEach(button=>button.addEventListener('click',()=>jumpToSection(Number(button.dataset.jump))));updateFound();
 $('close').onclick=closePanel;
 window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!tutorialOverlay.hidden){closeTutorial();return}
  if(e.key==='Escape'&&active>=0){closePanel();return}
  if(active>=0){if(e.key==='Tab'){let a=[...$('panel').querySelectorAll('button,a')];if(e.shiftKey&&document.activeElement===a[0]){e.preventDefault();a.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===a.at(-1)){e.preventDefault();a[0].focus()}}return}
-  if((e.target===canvas||e.target===document.body)&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();guidedYaw=null;navigatingTo=-1;rotateBy((e.key==='ArrowLeft'?1:-1)*.20);vel=0;auto=false;syncSpin()}
+  if((e.target===canvas||e.target===document.body)&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();guidedYaw=null;rotateBy((e.key==='ArrowLeft'?1:-1)*.20);vel=0;auto=false;syncSpin()}
 });
 function syncSpin(){$('spin').setAttribute('aria-pressed',String(auto));$('spin').textContent=auto?'Ⅱ':'▶'}
-function resetShowroomView(){setDance(false);auto=false;vel=0;rotationProgress=0;targetPitch=0;zoomTarget=1;resetting=true;guidedYaw=null;navigatingTo=-1;syncSpin();if(active>=0)closePanel()}
+function resetShowroomView(){setDance(false);auto=false;vel=0;rotationProgress=0;targetPitch=0;zoomTarget=1;resetting=true;guidedYaw=null;syncSpin();if(active>=0)closePanel()}
 function rotateBy(amount){yaw-=amount;rotationProgress=Math.max(0,Math.min(360,rotationProgress+amount*180/Math.PI))}
 function touchDistance(){const [a,b]=[...touches.values()];return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0}
 canvas.addEventListener('pointerdown',e=>{
@@ -201,7 +201,7 @@ canvas.addEventListener('pointerdown',e=>{
   if(touches.size>1){pinchDistance=touchDistance();drag=null;canvas.setPointerCapture(e.pointerId);return}
  }
  drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),touch:e.pointerType==='touch',axis:null};
- vel=0;auto=false;resetting=false;guidedYaw=null;navigatingTo=-1;syncSpin();canvas.setPointerCapture(e.pointerId)
+ vel=0;auto=false;resetting=false;guidedYaw=null;syncSpin();canvas.setPointerCapture(e.pointerId)
 });
 canvas.addEventListener('pointermove',e=>{
  if(touches.has(e.pointerId)){
@@ -220,9 +220,9 @@ canvas.addEventListener('pointermove',e=>{
 function endDrag(e){touches.delete(e.pointerId);if(touches.size<2)pinchDistance=0;if(drag&&performance.now()-drag.t>90)vel=0;drag=null}
 for(let ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,endDrag);
 function setZoom(z){zoomTarget=Math.max(.72,Math.min(1.30,z))}
-canvas.addEventListener('wheel',e=>{if(active>=0)return;if(e.ctrlKey){e.preventDefault();setZoom(zoomTarget-e.deltaY*.0008);return}if(matchMedia('(max-width:800px)').matches)return;e.preventDefault();auto=false;vel=0;resetting=false;guidedYaw=null;navigatingTo=-1;syncSpin();rotateBy((e.deltaY+e.deltaX)*.0045)},{passive:false});
+canvas.addEventListener('wheel',e=>{if(active>=0)return;if(e.ctrlKey){e.preventDefault();setZoom(zoomTarget-e.deltaY*.0008);return}if(matchMedia('(max-width:800px)').matches)return;e.preventDefault();auto=false;vel=0;resetting=false;guidedYaw=null;syncSpin();rotateBy((e.deltaY+e.deltaX)*.0045)},{passive:false});
 $('zoomIn').onclick=()=>setZoom(zoomTarget+.12);$('zoomOut').onclick=()=>setZoom(zoomTarget-.12);
-$('spin').onclick=()=>{if(!auto&&rotationProgress>=360)rotationProgress=0;guidedYaw=null;navigatingTo=-1;auto=!auto;vel=0;resetting=false;syncSpin()};
+$('spin').onclick=()=>{if(!auto&&rotationProgress>=360)rotationProgress=0;guidedYaw=null;auto=!auto;vel=0;resetting=false;syncSpin()};
 function setDance(on){dancing=on;window.HamsterCharacter.setDance(on);$('dance').setAttribute('aria-pressed',String(on));$('dance').textContent=on?'หยุดเต้น':'เต้น 67'}
 $('dance').onclick=()=>{setDance(!dancing);auto=false;vel=0;syncSpin()};
 document.addEventListener('studioopen',()=>setDance(false));
@@ -276,7 +276,7 @@ function frame(now){
   const el=calloutElements.get('thought'),anchor=calloutPoints.rightEar||calloutPoints.ears;
   if(el&&anchor){const world=rig.localToWorld(anchor.clone()),projected=world.clone().project(camera),view=viewport.getBoundingClientRect(),frameRect=stage.getBoundingClientRect(),earX=view.left+(projected.x*.5+.5)*view.width,earY=view.top+(-projected.y*.5+.5)*view.height,width=el.offsetWidth||166,height=el.offsetHeight||94,explore=document.querySelector('.stage-explore'),exploreVisible=explore&&getComputedStyle(explore).display!=='none',rightEdge=exploreVisible?explore.getBoundingClientRect().left-14:view.right-14,x=Math.min(rightEdge-width,Math.max(view.left+view.width*.61,earX+34)),y=Math.max(view.top+12,Math.min(view.bottom-height-12,earY-height*.48));const inside=projected.z<1&&earY>view.top-24&&earY<view.bottom+24;el.classList.toggle('visible',inside);el.style.left=(x-frameRect.left)+'px';el.style.top=(y-frameRect.top)+'px'}
  }
- const discoveryTarget=navigatingTo>=0?(guidedYaw===null?navigatingTo:-1):best;showDiscovery(discoveryTarget);if(navigatingTo>=0&&guidedYaw===null){const arrivedAt=navigatingTo;navigatingTo=-1;openPanel(arrivedAt)}
+ showDiscovery(best);
  const connection=$('connection'),path=$('connectionPath');
  if(bestPoint&&active<0&&!$('discoveryCard').hidden){
   const sr=stage.getBoundingClientRect(),cr=$('discoveryCard').getBoundingClientRect();
