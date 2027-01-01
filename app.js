@@ -85,7 +85,7 @@ const nodes=sections.map((s,i)=>{
 });
 const calloutElements=new Map([...document.querySelectorAll('[data-callout]')].map(el=>[el.dataset.callout,el]));
 let calloutPoints=null;
-let yaw=.10,pitch=.0,targetPitch=0,vel=0,drag=null,auto=false,rotationProgress=0,dancing=false,zoom=1,zoomTarget=1,resetting=false,guidedYaw=null,last=performance.now(),time=0,active=-1,seen=new Set(),dims={w:0,h:0},lastNode=null;
+let yaw=.10,pitch=.0,targetPitch=0,vel=0,drag=null,auto=false,rotationProgress=0,dancing=false,zoom=1,zoomTarget=1,resetting=false,guidedYaw=null,returnAfterJump=false,last=performance.now(),time=0,active=-1,seen=new Set(),dims={w:0,h:0},lastNode=null;
 const touches=new Map();let pinchDistance=0;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function resize(){
@@ -95,6 +95,7 @@ function resize(){
 new ResizeObserver(resize).observe(viewport);resize();
 let previousFocus=null,selectedProject=-1;
 function openPanel(i,project=-1){
+ if(guidedYaw===null){setDance(false);auto=false;vel=0;rotationProgress=0;targetPitch=0;zoomTarget=1;resetting=true;syncSpin()}
  if(active<0)previousFocus=document.activeElement;
  active=i;selectedProject=project;auto=false;syncSpin();seen.add(i);updateFound();
  const s=sections[i],box=$('panelContent');$('panelCode').textContent=s.code;
@@ -135,13 +136,13 @@ function tutorialArt(kind){
 }
 let tourIndex=-1;
 function closeTutorial(){
- tutorialOverlay.hidden=true;tutorialOverlay.setAttribute('aria-hidden','true');tutorialOverlay.classList.remove('tour-running');guideRocket.hidden=true;
+ resetTutorialView();tutorialOverlay.hidden=true;tutorialOverlay.setAttribute('aria-hidden','true');tutorialOverlay.classList.remove('tour-running');guideRocket.hidden=true;
  document.querySelectorAll('.tutorial-ui-target').forEach(target=>target.classList.remove('tutorial-ui-target'));calloutElements.forEach(el=>el.classList.remove('tutorial-target'));
  try{localStorage.setItem('hamsterhub-tutorial-seen','yes')}catch(e){}
  $('tutorialHelp').focus({preventScroll:true})
 }
 function showTutorial(){
- resetShowroomView();
+ resetTutorialView();
  $('tutorialArtwork').innerHTML=tutorialArt('welcome');tutorialOverlay.hidden=false;tutorialOverlay.setAttribute('aria-hidden','false');tutorialOverlay.classList.remove('tour-running');
  tutorialPrompt.hidden=false;tutorialSteps.hidden=true;guideRocket.hidden=true;tourIndex=-1;
  tutorialDialog.setAttribute('aria-labelledby','tutorialTitle');$('tutorialStart').focus({preventScroll:true})
@@ -175,23 +176,24 @@ function startTutorial(){
 }
 $('tutorialStart').onclick=startTutorial;$('tutorialSkip').onclick=closeTutorial;$('tutorialClose').onclick=closeTutorial;$('tutorialShade').onclick=closeTutorial;
 $('tutorialHelp').onclick=showTutorial;
-$('tutorialBack').onclick=()=>{if(tourIndex>0){tourIndex--;renderTourStep()}};
-$('tutorialNext').onclick=()=>{if(tourIndex<tourSteps.length-1){tourIndex++;renderTourStep()}else closeTutorial()};
+$('tutorialBack').onclick=()=>{if(tourIndex>0){resetTutorialView();tourIndex--;renderTourStep()}};
+$('tutorialNext').onclick=()=>{if(tourIndex<tourSteps.length-1){resetTutorialView();tourIndex++;renderTourStep()}else closeTutorial()};
 let tutorialAlreadySeen=false;try{tutorialAlreadySeen=localStorage.getItem('hamsterhub-tutorial-seen')==='yes'}catch(e){}
 if(!tutorialAlreadySeen)setTimeout(showTutorial,900);
 $('scrim').onclick=closePanel;
 function updateFound(){const found=$('found');if(found)found.textContent=String(seen.size);const unlocked=seen.size>=sections.length;document.querySelectorAll('[data-jump]').forEach(button=>{const i=Number(button.dataset.jump);button.disabled=!unlocked;button.title=unlocked?'ไปที่'+sections[i].title:'ค้นพบครบ 3 เรื่องเพื่อปลดล็อก';button.setAttribute('aria-label',unlocked?'ไปที่'+sections[i].title:'ค้นพบทั้งสามเรื่องเพื่อไปที่'+sections[i].title)});const progress=$('exploreProgress');if(progress)progress.textContent=unlocked?'ปลดล็อกแล้ว · กดลูกศรไปดูรายละเอียดแต่ละจุด':`ค้นพบแล้ว ${seen.size} / ${sections.length} · ครบแล้วปลดล็อกลูกศรลัดไปดูรายละเอียด`;const panel=$('stageExplore');if(panel)panel.classList.toggle('all-found',unlocked)}
-function jumpToSection(index){if(seen.size<sections.length||!sections[index])return;const section=sections[index];setDance(false);auto=false;vel=0;resetting=false;guidedYaw=Math.atan2(-section.normal[0],section.normal[2]);targetPitch=0;zoomTarget=1;syncSpin();openPanel(index)}
+function jumpToSection(index){if(seen.size<sections.length||!sections[index])return;const section=sections[index];setDance(false);auto=false;vel=0;resetting=false;guidedYaw=Math.atan2(-section.normal[0],section.normal[2]);returnAfterJump=true;targetPitch=0;zoomTarget=1;syncSpin();openPanel(index)}
 document.querySelectorAll('[data-jump]').forEach(button=>button.addEventListener('click',()=>jumpToSection(Number(button.dataset.jump))));updateFound();
 $('close').onclick=closePanel;
 window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!tutorialOverlay.hidden){closeTutorial();return}
  if(e.key==='Escape'&&active>=0){closePanel();return}
  if(active>=0){if(e.key==='Tab'){let a=[...$('panel').querySelectorAll('button,a')];if(e.shiftKey&&document.activeElement===a[0]){e.preventDefault();a.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===a.at(-1)){e.preventDefault();a[0].focus()}}return}
-  if((e.target===canvas||e.target===document.body)&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();guidedYaw=null;rotateBy((e.key==='ArrowLeft'?1:-1)*.20);vel=0;auto=false;syncSpin()}
+  if((e.target===canvas||e.target===document.body)&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();guidedYaw=null;returnAfterJump=false;rotateBy((e.key==='ArrowLeft'?1:-1)*.20);vel=0;auto=false;syncSpin()}
 });
 function syncSpin(){$('spin').setAttribute('aria-pressed',String(auto));$('spin').textContent=auto?'Ⅱ':'▶'}
-function resetShowroomView(){setDance(false);auto=false;vel=0;rotationProgress=0;targetPitch=0;zoomTarget=1;resetting=true;guidedYaw=null;syncSpin();if(active>=0)closePanel()}
+function resetShowroomView(){setDance(false);auto=false;vel=0;rotationProgress=0;targetPitch=0;zoomTarget=1;resetting=true;guidedYaw=null;returnAfterJump=false;syncSpin();if(active>=0)closePanel()}
+function resetTutorialView(){if(stage.classList.contains('studio-open'))document.getElementById('studioClose')?.click();resetShowroomView()}
 function rotateBy(amount){yaw-=amount;rotationProgress=Math.max(0,Math.min(360,rotationProgress+amount*180/Math.PI))}
 function touchDistance(){const [a,b]=[...touches.values()];return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0}
 canvas.addEventListener('pointerdown',e=>{
@@ -201,7 +203,7 @@ canvas.addEventListener('pointerdown',e=>{
   if(touches.size>1){pinchDistance=touchDistance();drag=null;canvas.setPointerCapture(e.pointerId);return}
  }
  drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),touch:e.pointerType==='touch',axis:null};
- vel=0;auto=false;resetting=false;guidedYaw=null;syncSpin();canvas.setPointerCapture(e.pointerId)
+ vel=0;auto=false;resetting=false;guidedYaw=null;returnAfterJump=false;syncSpin();canvas.setPointerCapture(e.pointerId)
 });
 canvas.addEventListener('pointermove',e=>{
  if(touches.has(e.pointerId)){
@@ -220,9 +222,9 @@ canvas.addEventListener('pointermove',e=>{
 function endDrag(e){touches.delete(e.pointerId);if(touches.size<2)pinchDistance=0;if(drag&&performance.now()-drag.t>90)vel=0;drag=null}
 for(let ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,endDrag);
 function setZoom(z){zoomTarget=Math.max(.72,Math.min(1.30,z))}
-canvas.addEventListener('wheel',e=>{if(active>=0)return;if(e.ctrlKey){e.preventDefault();setZoom(zoomTarget-e.deltaY*.0008);return}if(matchMedia('(max-width:800px)').matches)return;e.preventDefault();auto=false;vel=0;resetting=false;guidedYaw=null;syncSpin();rotateBy((e.deltaY+e.deltaX)*.0045)},{passive:false});
+canvas.addEventListener('wheel',e=>{if(active>=0)return;if(e.ctrlKey){e.preventDefault();setZoom(zoomTarget-e.deltaY*.0008);return}if(matchMedia('(max-width:800px)').matches)return;e.preventDefault();auto=false;vel=0;resetting=false;guidedYaw=null;returnAfterJump=false;syncSpin();rotateBy((e.deltaY+e.deltaX)*.0045)},{passive:false});
 $('zoomIn').onclick=()=>setZoom(zoomTarget+.12);$('zoomOut').onclick=()=>setZoom(zoomTarget-.12);
-$('spin').onclick=()=>{if(!auto&&rotationProgress>=360)rotationProgress=0;guidedYaw=null;auto=!auto;vel=0;resetting=false;syncSpin()};
+$('spin').onclick=()=>{if(!auto&&rotationProgress>=360)rotationProgress=0;guidedYaw=null;returnAfterJump=false;auto=!auto;vel=0;resetting=false;syncSpin()};
 function setDance(on){dancing=on;window.HamsterCharacter.setDance(on);$('dance').setAttribute('aria-pressed',String(on));$('dance').textContent=on?'หยุดเต้น':'เต้น 67'}
 $('dance').onclick=()=>{setDance(!dancing);auto=false;vel=0;syncSpin()};
 document.addEventListener('studioopen',()=>setDance(false));
@@ -251,7 +253,7 @@ function frame(now){
  requestAnimationFrame(frame);if(document.hidden||!stageVisible){last=now;return}
  let dt=Math.min(.04,(now-last)/1000||.016);last=now;time+=dt;
  if(!drag){
-  if(guidedYaw!==null){const delta=wrapAngle(guidedYaw-yaw);yaw+=delta*(1-Math.exp(-5.8*dt));if(Math.abs(delta)<.004){yaw=guidedYaw;guidedYaw=null}}
+  if(guidedYaw!==null){const delta=wrapAngle(guidedYaw-yaw);yaw+=delta*(1-Math.exp(-5.8*dt));if(Math.abs(delta)<.004){yaw=guidedYaw;if(returnAfterJump){guidedYaw=.10;returnAfterJump=false}else guidedYaw=null}}
   else if(resetting){yaw+=wrapAngle(.10-yaw)*(1-Math.exp(-7*dt));if(Math.abs(wrapAngle(.10-yaw))<.002)resetting=false}
   else{rotateBy((auto?.43:vel)*dt);vel*=Math.exp(-5.5*dt);if(Math.abs(vel)<.01)vel=0;if(auto&&rotationProgress>=360){rotationProgress=360;auto=false;vel=0;syncSpin()}}
  }
